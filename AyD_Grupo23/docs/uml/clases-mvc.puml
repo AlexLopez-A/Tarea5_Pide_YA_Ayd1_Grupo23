@@ -1,0 +1,135 @@
+@startuml
+title Diagrama de Clases MVC - Mini PideYa
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class PedidosController <<controller>> {
+  - pedidos : IPedidoService
+  - menu : IMenuService
+  + Crear() : Task<IActionResult>
+  + Crear(vm : CrearPedidoVm) : Task<IActionResult>
+  + MisPedidos() : Task<IActionResult>
+  + Detalle(id : int) : Task<IActionResult>
+}
+
+class CrearPedidoVm <<viewmodel>> {
+  + ProductoId : int
+  + Cantidad : int
+}
+
+class MisPedidosItemVm <<viewmodel>> {
+  + PedidoId : int
+  + Fecha : DateTime
+  + Estado : string
+  + Total : decimal
+  + PuedeRecoger : bool
+}
+
+class DetallePedidoVm <<viewmodel>> {
+  + PedidoId : int
+  + Carne : string
+  + Fecha : DateTime
+  + Estado : string
+  + Total : decimal
+}
+
+class "Crear.cshtml" as CrearView <<view>>
+class "MisPedidos.cshtml" as MisPedidosView <<view>>
+class "Detalle.cshtml" as DetalleView <<view>>
+
+interface IMenuService <<interface>> {
+  + ActivosAsync() : Task<List<Producto>>
+}
+
+interface IPedidoService <<interface>> {
+  + CrearAsync(carne : string, productoId : int, cantidad : int) : Task<Pedido>
+  + DelDiaAsync(carne : string) : Task<List<Pedido>>
+  + BuscarAsync(id : int) : Task<Pedido?>
+}
+
+class MenuService <<service>> {
+  - productos : IProductoRepository
+  + ActivosAsync() : Task<List<Producto>>
+}
+
+class PedidoService <<service>> {
+  - pedidos : IPedidoRepository
+  - productos : IProductoRepository
+  + CrearAsync(carne : string, productoId : int, cantidad : int) : Task<Pedido>
+  + DelDiaAsync(carne : string) : Task<List<Pedido>>
+  + BuscarAsync(id : int) : Task<Pedido?>
+}
+
+interface IProductoRepository <<interface>> {
+  + ActivosAsync() : Task<List<Producto>>
+  + BuscarPorIdAsync(id : int) : Task<Producto?>
+}
+
+interface IPedidoRepository <<interface>> {
+  + BuscarAsync(id : int) : Task<Pedido?>
+  + DelDiaPorCarneAsync(carne : string, fecha : DateTime) : Task<List<Pedido>>
+  + AgregarAsync(pedido : Pedido) : Task
+  + GuardarAsync() : Task
+}
+
+class Pedido <<entity>> {
+  + Id : int
+  + Carne : string
+  + Fecha : DateTime
+  + Estado : EstadoPedido
+  + Lineas : List<LineaPedido>
+  + Total() : decimal
+  + AgregarLinea(producto : Producto, cantidad : int) : void
+  + MarcarListo() : void
+}
+
+class LineaPedido <<entity>> {
+  + Id : int
+  + ProductoId : int
+  + Producto : Producto
+  + Cantidad : int
+  + PrecioUnitario : decimal
+  + Subtotal() : decimal
+}
+
+class Producto <<entity>> {
+  + Id : int
+  + Nombre : string
+  + Precio : decimal
+  + Activo : bool
+}
+
+enum EstadoPedido <<enum>> {
+  Pendiente
+  Pagado
+  Listo
+  Entregado
+}
+
+PedidosController ..> IMenuService : <<use>>
+PedidosController ..> IPedidoService : <<use>>
+PedidosController ..> CrearPedidoVm : <<create>>
+PedidosController ..> MisPedidosItemVm : <<create>>
+PedidosController ..> DetallePedidoVm : <<create>>
+
+PedidosController ..> CrearView : <<render>>
+PedidosController ..> MisPedidosView : <<render>>
+PedidosController ..> DetalleView : <<render>>
+
+CrearView ..> CrearPedidoVm : <<use>>
+MisPedidosView ..> MisPedidosItemVm : <<use>>
+DetalleView ..> DetallePedidoVm : <<use>>
+
+MenuService ..|> IMenuService
+PedidoService ..|> IPedidoService
+
+MenuService ..> IProductoRepository : <<use>>
+PedidoService ..> IPedidoRepository : <<use>>
+PedidoService ..> IProductoRepository : <<use>>
+PedidoService ..> Pedido : <<create>>
+
+Pedido "1" *-- "1..*" LineaPedido
+LineaPedido "*" --> "1" Producto
+Pedido --> EstadoPedido
+@enduml

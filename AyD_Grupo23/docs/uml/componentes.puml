@@ -1,0 +1,37 @@
+@startuml
+title Diagrama de Componentes - Mini PideYa
+
+skinparam componentStyle uml2
+
+component "PideYa.Web\n(ASP.NET Core MVC)" as Web
+component "PideYa.Application\n(Servicios e Interfaces)" as App
+component "PideYa.Infrastructure\n(EF Core + Repositorios)" as Infra
+component "PideYa.Domain\n(Entidades Ricas)" as Domain
+database "SQLite\n(pideya.db)" as SQLite
+
+interface "IMenuService" as IMenu
+interface "IPedidoService" as IPedido
+interface "IProductoRepository" as IProdRepo
+interface "IPedidoRepository" as IPedRepo
+interface "SQLite ADO.NET / EF Core" as ISQLite
+
+App -up- IMenu
+App -up- IPedido
+
+Infra -up- IProdRepo
+Infra -up- IPedRepo
+
+SQLite -up- ISQLite
+
+Web ..> IMenu : requiere
+Web ..> IPedido : requiere
+Web ..> Domain : usa tipos puros
+Web ..> Infra : registra DI (PideYaDb, Repos)
+
+App ..> IProdRepo : requiere
+App ..> IPedRepo : requiere
+App ..> Domain : referencia
+
+Infra ..> Domain : mapea entidades
+Infra ..> ISQLite : persiste vía EF Core
+@enduml

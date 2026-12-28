@@ -1,0 +1,18 @@
+@startuml
+title Diagrama de Despliegue - Mini PideYa
+
+node "Celular / Laptop del Estudiante" <<device>> as Cliente {
+  component "Navegador Web\n(HTML5 / Bootstrap / Razor)" as Browser
+}
+
+node "Servidor / Contenedor ASP.NET Core 10" <<node>> as Servidor {
+  artifact "PideYa.Web.dll + 3 DLL\n(PideYa.Application.dll,\nPideYa.Infrastructure.dll,\nPideYa.Domain.dll)" as AppDlls
+  artifact "appsettings.json" as Config
+  artifact "wwwroot/" as StaticFiles
+}
+
+artifact "pideya.db\n(Base de datos SQLite)" <<artifact>> as DbFile
+
+Cliente -- Servidor : HTTPS
+Servidor -- DbFile : Archivo local / SQLite (EF Core)
+@enduml
